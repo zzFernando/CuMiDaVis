@@ -1,0 +1,33 @@
+[workspace]
+authors = ["fernando <fernando>"]
+channels = ["conda-forge"]
+name = "CuMiDaVis"
+platforms = ["osx-arm64"]
+version = "0.1.0"
+
+[tasks]
+start = "python3 -m streamlit run main.py"
+
+[dependencies]
+python = "3.9.*"
+
+[pypi-dependencies]
+streamlit = ">=1.50.0, <2"
+pandas = ">=2.3.3, <3"
+scikit-learn = ">=1.6.1, <2"
+plotly = ">=6.8.0, <7"
+watchdog = ">=6.0.0, <7"
+umap-learn = ">=0.5.12, <0.6"
+seaborn = ">=0.13.2, <0.14"
+statsmodels = ">=0.14.6, <0.15"
+matplotlib-venn = ">=1.1.2, <2"
+holoviews = "==1.15.4"
+bokeh = "==2.4.3"
+networkx = ">=3.2.1, <4"
+setuptools = ">=82.0.1, <83"
+wheel = ">=0.47.0, <0.48"
+numpy = ">=1.21, <1.25"
+numba = ">=0.55"
+llvmlite = ">=0.39.0"
+bs4 = ">=0.0.2, <0.0.3"
+beautifulsoup4 = ">=4.15.0, <5"
