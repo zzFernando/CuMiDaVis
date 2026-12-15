@@ -83,7 +83,7 @@ function externalCard(ext, names) {
       const [[tn, fp], [fn, tp]] = m['Confusion Matrix'];
       return `<tr><th scope="row">${esc(n)}</th><td>${v === 'as_is' ? 'as is' : 'per-cohort'}</td><td>${m.Accuracy.toFixed(3)}</td><td>${m.Recall.toFixed(3)}</td><td>${m.Specificity.toFixed(3)}</td><td>${m.MCC.toFixed(3)}</td><td>${Number.isNaN(m['ROC AUC']) ? '' : m['ROC AUC'].toFixed(3)}</td><td>${tp} / ${tp + fn}; ${tn} / ${tn + fp}</td></tr>`;
     }).join('')).join('');
-    body.innerHTML = `<div class="t-wrap"><table><caption>Cohort ${esc(k)}</caption><thead><tr><th scope="col">Model</th><th scope="col">Scaling</th><th scope="col">Accuracy</th><th scope="col">Recall</th><th scope="col">Specificity</th><th scope="col">MCC</th><th scope="col">ROC AUC</th><th scope="col">Correct HCC; normal</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    body.innerHTML = `<div class="t-wrap"><table><caption>Cohort ${esc(k)}</caption><thead><tr><th scope="col">Model</th><th scope="col">Scaling</th><th scope="col">Accuracy</th><th scope="col">Recall</th><th scope="col">Specificity</th><th scope="col">MCC</th><th scope="col">ROC AUC</th><th scope="col">HCC correct; normal correct</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   };
   sel.onchange = draw;
   const lab = el('label', '', 'Test cohort'); lab.appendChild(sel);

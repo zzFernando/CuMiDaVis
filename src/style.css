@@ -94,3 +94,11 @@ pre.params { font:12px var(--mono); color:var(--soft); background:rgba(255,255,2
 .cm td b { font-size:20px; display:block; }
 .cm td small { font:10px var(--mono); color:var(--muted); }
 .note a { color:var(--accent); }
+.t-wrap table { width:100%; border-collapse:collapse; font-size:13px; margin:8px 0 12px; }
+.t-wrap th, .t-wrap td { text-align:right; padding:7px 14px; border-bottom:1px solid rgba(255,255,255,.06); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.t-wrap th:first-child, .t-wrap td:first-child { text-align:left; padding-left:4px; }
+.t-wrap thead th { font:500 10px var(--mono); letter-spacing:.08em; text-transform:uppercase; color:#6d7785; }
+.t-wrap tbody th { font-weight:500; color:var(--fg); }
+.t-wrap caption { text-align:left; color:var(--muted); font-size:12px; padding-bottom:4px; }
+.t-wrap td small { color:var(--muted); font-size:11px; }
+.cm th, .cm td { text-align:center !important; }
