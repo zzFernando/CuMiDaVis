@@ -8,7 +8,7 @@ const PALETTE = ['#7aa7ff', '#5ee0a0', '#ffb86b', '#ff7a90', '#c39bff', '#ffe066
 const cache = new Map();
 const PAGE = 12;
 const state = {
-  cancer: '', dataset: '', tab: 'samples', method: 'pca', colorBy: 'class', probe: '',
+  cancer: '', dataset: '', tab: 'samples', colorBy: 'class', probe: '',
   q: '0.05', minEffect: 0, dir: 'all', search: '', sortKey: 'q', sortAsc: true, page: 0, view: 'heat',
 };
 let index = {};
@@ -40,7 +40,7 @@ const baseLayout = (extra = {}) => ({
 });
 const cfg = { responsive: true, displaylogo: false };
 
-function plotIn(c, h) { const p = el('div', 'plot'); if (h) p.style.height = `${h}px`; c.appendChild(p); return p; }
+function plotIn(c, h, label) { const p = el('div', 'plot'); if (label) { p.setAttribute('role', 'img'); p.setAttribute('aria-label', label); } if (h) p.style.height = `${h}px`; c.appendChild(p); return p; }
 function segmented(options, current, onPick) {
   const d = el('div', 'seg small');
   options.forEach(([v, label]) => {
@@ -99,9 +99,8 @@ function samplesTab() {
     <div class="badges">${ts.map((t, i) => `<div class="badge"><i style="background:${colorOf(t)}"></i>${esc(t)}<b>${counts[i]}</b></div>`).join('')}</div>`);
 
   // Embedding
-  const emb = card('Sample embedding', 'Each point is a sample. Use the lasso or box tool to select samples and list their IDs. Embeddings show neighbourhoods, not distances between clusters.');
+  const emb = card('Sample embedding (UMAP)', 'Each point is a sample. Use the lasso or box tool to select samples and list their IDs. Embeddings show neighbourhoods, not distances between clusters.');
   const tl = el('div', 'tools');
-  tl.appendChild(segmented([['pca', 'PCA'], ['tsne', 't-SNE'], ['umap', 'UMAP']], state.method, (v) => { state.method = v; render(); }));
   const lab = el('label', '', 'Color by');
   const sel = el('select');
   const hasProbe = !!exprOf(state.probe);
@@ -110,12 +109,9 @@ function samplesTab() {
   sel.onchange = () => { state.colorBy = sel.value; render(); };
   lab.appendChild(sel); tl.appendChild(lab);
   emb.appendChild(tl);
-  const plot = plotIn(emb, 480);
-  const c = ds[state.method];
-  const ex = ds.explained;
-  const axes = state.method === 'pca'
-    ? [`PC1 (${pct(ex[0])} of variance)`, `PC2 (${pct(ex[1])} of variance)`]
-    : state.method === 'tsne' ? ['t-SNE 1', 't-SNE 2'] : ['UMAP 1', 'UMAP 2'];
+  const plot = plotIn(emb, 480, `UMAP scatter plot of the ${ds.samples.length} samples of ${state.dataset}. Classes: ${types().join(', ')}. Samples of the same class tend to sit close together.`);
+  const c = ds.umap;
+  const axes = ['UMAP 1', 'UMAP 2'];
   const out = robustOutliers(ds.qc.median);
   const outIdx = out.map((o, i) => (o ? i : -1)).filter((i) => i >= 0);
   let traces;
@@ -147,7 +143,7 @@ function samplesTab() {
   const qc = card('Sample quality control', `Median and interquartile range of expression across all ${ds.nGenes.toLocaleString()} probes, per sample. Samples whose median is more than 3.5 robust standard deviations (MAD) from the dataset median are flagged as candidates for inspection, not as proven failures.`);
   if (outIdx.length) qc.insertAdjacentHTML('beforeend', `<p class="flag">${outIdx.length} flagged: ${esc(outIdx.map((i) => ds.samples[i]).join(', '))}</p>`);
   else qc.insertAdjacentHTML('beforeend', '<p>No sample flagged.</p>');
-  const qp = plotIn(qc, 380);
+  const qp = plotIn(qc, 380, 'Scatter plot of median expression against interquartile range for each sample. Outliers are marked in the sample table below the chart.');
   const miss = ds.qc.missing.some((v) => v > 0);
   const qtraces = ts.map((t) => {
     const ii = idx(t);
@@ -196,7 +192,7 @@ function genesTab() {
   const vseg = el('div');
   vcard.appendChild(vdesc);
   vcard.appendChild(vseg);
-  const vplot = plotIn(vcard, 460);
+  const vplot = plotIn(vcard, 460, `Chart of the most significant probes of ${state.dataset}, shown as a heatmap or a volcano plot (effect size against significance). The probes table lists the same probes as text.`);
   const pcard = card('', '');
   const pplot = el('div');
   pcard.appendChild(pplot);
@@ -260,7 +256,7 @@ function genesTab() {
     pcard.innerHTML = `<h3>Probe ${state.probe}</h3><p>Effect ${r ? (r.effect > 0 ? '+' : '') + r.effect.toFixed(2) : ''}, q = ${r ? fmtQ(r.q) : ''}. Expression by class, all samples shown.</p>`;
     const v = exprOf(state.probe);
     if (!v) { pcard.insertAdjacentHTML('beforeend', `<p class="flag">Per-sample expression is stored only for the ${ds.exprGenes.length} most significant probes, and this one is ranked lower.</p>`); return; }
-    const p = plotIn(pcard, 400);
+    const p = plotIn(pcard, 400, `Expression of probe ${state.probe} by class, one violin per class with all samples shown.`);
     Plotly.newPlot(p, types().map((t) => ({ type: 'violin', name: t, y: pick(v, idx(t)), box: { visible: true }, points: 'all', jitter: 0.4, meanline: { visible: false },
       text: pick(ds.samples, idx(t)), line: { color: colorOf(t) }, fillcolor: colorOf(t), opacity: 0.7 })),
       baseLayout({ yaxis: { title: 'Expression (log2)' }, showlegend: false }), cfg);
@@ -340,7 +336,7 @@ async function loadDataset() {
     $('summary').innerHTML = `<li><b>Type</b>${esc(cancer)}</li><li><b>Samples</b>${ds.samples.length}</li><li><b>Probes</b>${ds.nGenes.toLocaleString()}</li>`;
     const p = ds.params;
     $('methodsBody').innerHTML = `
-      <p>Embeddings are precomputed on all ${ds.nGenes.toLocaleString()} probes (standardised, first ${p.prePca} principal components): t-SNE perplexity ${p.perplexity}; UMAP ${p.nNeighbors} neighbors, min_dist ${p.minDist}. They preserve local neighbourhoods, not distances between clusters.</p>
+      <p>The UMAP embedding is precomputed on all ${ds.nGenes.toLocaleString()} probes (standardised, first ${p.prePca} principal components): UMAP with ${p.nNeighbors} neighbors and min_dist ${p.minDist}. They preserve local neighbourhoods, not distances between clusters.</p>
       <p>Differential expression: ${testLabel()} over all probes, Benjamini-Hochberg adjusted over all ${ds.nGenes.toLocaleString()} probes. ${ds.contrast.mode === 'pair' ? `Contrast: ${esc(ds.contrast.b)} versus ${esc(ds.contrast.a)}.` : 'With more than two classes the q-value is the global ANOVA q (any class differs). The effect is the highest class mean against all other samples, so it does not identify which pair of classes differs.'} Batch and pairing are not modelled.</p>
       <p>Expression values are assumed to be on a log2 scale (observed range about 2 to 15), so the effect is a log2 fold change. Per-sample profiles are stored for the ${ds.exprGenes.length} most significant probes only; probe IDs are platform identifiers, not gene symbols.</p>`;
     render();

@@ -1,0 +1,48 @@
+{
+  "Accuracy": 0.905,
+  "Precision": 0.95742680135482,
+  "Recall": 0.8505847953216374,
+  "F1-Score": 0.8984477801318409,
+  "MCC": 0.8180241979076858,
+  "Kappa": 0.8100667536834034,
+  "ROC AUC": 0.9706111684439858,
+  "Mean Absolute Error": 0.095,
+  "Root Mean Squared Error": 0.3011244335764892,
+  "std": {
+    "Accuracy": 0.045381051390562116,
+    "Precision": 0.039115273451192235,
+    "Recall": 0.08736608549346737,
+    "F1-Score": 0.055072706279830894,
+    "MCC": 0.08447284306090305,
+    "Kappa": 0.0908156170993144,
+    "ROC AUC": 0.02502363154520591,
+    "Mean Absolute Error": 0.04538105139056213,
+    "Root Mean Squared Error": 0.06931470505550545
+  },
+  "pooled": {
+    "Accuracy": 0.9047619047619048,
+    "Precision": 0.9565217391304348,
+    "Recall": 0.850828729281768,
+    "F1-Score": 0.9005847953216374,
+    "MCC": 0.8149021998106847,
+    "Kappa": 0.8097849934181659,
+    "ROC AUC": 0.9713083877448518,
+    "Mean Absolute Error": 0.09523809523809523,
+    "Root Mean Squared Error": 0.3086066999241838
+  },
+  "Confusion Matrix": [
+    [
+      169,
+      7
+    ],
+    [
+      27,
+      154
+    ]
+  ],
+  "params": {
+    "clf__n_init": 10,
+    "selected_in_folds": "10/10"
+  },
+  "protocol": "nested-cv10-unsupervised"
+}

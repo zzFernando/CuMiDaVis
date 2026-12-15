@@ -3,7 +3,7 @@
 The raw CuMiDa CSVs are 80-140 MB each and the host sends no CORS headers, so
 the browser cannot read them. For every dataset this script downloads the CSV
 (one at a time, deleted afterwards), and writes public/data/<Cancer>/<name>.json
-containing the sample metadata, 2D PCA / t-SNE / UMAP embeddings of the
+containing the sample metadata, 2D UMAP embedding of the
 standardised full gene matrix, per-sample QC summaries, differential expression
 over all probes (top DE_N kept) and the expression of the EXPR_N most significant probes. Also writes public/data/index.json.
 
@@ -19,17 +19,15 @@ import requests
 import umap
 from scipy import stats
 from sklearn.decomposition import PCA
-from sklearn.manifold import TSNE
 from sklearn.preprocessing import StandardScaler
 
 BASE_URL = "https://sbcb.inf.ufrgs.br/data/cumida/Genes/"
 OUT = Path(__file__).resolve().parent.parent / "public" / "data"
 DE_N = 5000   # most significant probes kept in the differential expression table
 EXPR_N = 500   # most significant probes whose per-sample expression is stored
-TSNE_PERPLEXITY = 30
 UMAP_NEIGHBORS = 15
 UMAP_MIN_DIST = 0.1
-PRE_PCA = 50  # t-SNE and UMAP run on the first 50 principal components
+PRE_PCA = 50  # UMAP runs on the first 50 principal components
 
 
 def links(url):
@@ -95,8 +93,6 @@ def process(url):
     comps = min(PRE_PCA, n - 1, Z.shape[1])
     pca = PCA(n_components=comps, random_state=42)
     P = pca.fit_transform(Z)
-    perp = min(TSNE_PERPLEXITY, max(2, (n - 1) // 3))
-    tsne = TSNE(n_components=2, perplexity=perp, random_state=42).fit_transform(P)
     nn = min(UMAP_NEIGHBORS, n - 1)
     um = umap.UMAP(n_neighbors=nn, min_dist=UMAP_MIN_DIST, random_state=42).fit_transform(P)
 
@@ -132,7 +128,6 @@ def process(url):
         "samples": df["samples"].astype(str).tolist(),
         "types": y.tolist(),
         "nGenes": int(len(genes)),
-        "explained": r(pca.explained_variance_ratio_[:2], 4),
         "qc": {k: r(v, 3) for k, v in qc.items()},
         "contrast": contrast,
         "nSignificant": int((q < 0.05).sum()),
@@ -145,10 +140,8 @@ def process(url):
         },
         "exprGenes": genes[ex].tolist(),
         "expr": r(Xf[:, ex].T, 2),  # expr[g][sample], genes ranked by q
-        "pca": r(P[:, :2], 3),
-        "tsne": r(tsne, 3),
         "umap": r(um, 3),
-        "params": {"perplexity": perp, "nNeighbors": nn, "minDist": UMAP_MIN_DIST, "prePca": comps},
+        "params": {"nNeighbors": nn, "minDist": UMAP_MIN_DIST, "prePca": comps},
     }
 
 

@@ -9,14 +9,14 @@ The app is a static Vite site (vanilla JS and Plotly.js). The original Streamlit
 The CuMiDa server sends no CORS headers and each raw CSV is 80 to 140 MB, so the browser cannot read them directly. `scripts/preprocess.py` downloads each dataset once (one at a time, nothing kept) and writes a compact bundle to `public/data/<Cancer>/<dataset>.json`:
 
 - sample names and classes;
-- 2D PCA, t-SNE (perplexity 30) and UMAP (15 neighbors, min_dist 0.1) of the standardised full gene matrix. t-SNE and UMAP run on the first 50 principal components, with fixed seeds;
+- 2D UMAP (15 neighbors, min_dist 0.1) of the standardised full gene matrix, run on the first 50 principal components with a fixed seed;
 - raw expression of the 200 genes with the highest Random Forest importance (same procedure as the Streamlit version: 70% split, `random_state=42`).
 
-Consequences relative to the Streamlit app: the t-SNE and UMAP parameters are no longer adjustable, and gene-level plots offer the top 200 genes rather than all of them. Embeddings do not change when the gene selection changes.
+Consequences relative to the Streamlit app: the UMAP parameters are no longer adjustable, and PCA and t-SNE views were dropped, and gene-level plots offer the top 200 genes rather than all of them. Embeddings do not change when the gene selection changes.
 
 ## Classifiers tab
 
-The Classifiers tab merges the former GeneCancerPredictor project. It compares six models (FNN, K-Means, KNN, Naive Bayes, Random Forest, SVM) for hepatocellular carcinoma versus normal tissue on `Liver_GSE14520_U133A` only. Training code and the resulting `best_*_metrics.json` files are in `models/`; `python3 scripts/preprocess_models.py` merges them into `public/data/models/<dataset>.json`. Models differ in evaluation protocol (10-fold CV, whole cohort, unsupervised), which the tab states explicitly, and hyperparameters were selected on the same folds that are reported, so the scores are optimistic. The original repository, `zzFernando/GeneCancerPredictor`, remains available for its history.
+The Classifiers tab merges the former GeneCancerPredictor project. It compares six models (SVM, Random Forest, KNN, Naive Bayes, a feed-forward network and a K-Means baseline) for hepatocellular carcinoma versus normal tissue on `Liver_GSE14520_U133A` only, under one nested cross-validation protocol, with mean and standard deviation over folds and an external validation on two other liver cohorts. The external validation shows that the models do not transfer across studies without recalibration. See `models/README.md` for the protocol and how to rerun it. The original repository, `zzFernando/GeneCancerPredictor`, remains available for its history.
 
 ## Development
 
