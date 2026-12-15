@@ -93,3 +93,4 @@ pre.params { font:12px var(--mono); color:var(--soft); background:rgba(255,255,2
 .cm td.err { background:rgba(255,122,144,.14); }
 .cm td b { font-size:20px; display:block; }
 .cm td small { font:10px var(--mono); color:var(--muted); }
+.note a { color:var(--accent); }
