@@ -1,0 +1,19 @@
+{
+  "name": "cumidavis",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "preprocess": "python3 scripts/preprocess.py",
+    "sync": "npm run build && rm -rf ../kavinsky.net/public/CuMiDaVis && cp -R dist ../kavinsky.net/public/CuMiDaVis"
+  },
+  "dependencies": {
+    "plotly.js-cartesian-dist-min": "^4.3.1"
+  },
+  "devDependencies": {
+    "vite": "^7.0.0"
+  }
+}
